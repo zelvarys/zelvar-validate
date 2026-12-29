@@ -225,7 +225,7 @@ console.log(result.errors.total[0]); // "Total must be greater than 0"
 | ---------------- | -------- | ------------------------------------ |
 | `type`           | string   | One of the types above               |
 | `required`       | boolean  | If true, value cannot be empty       |
-| `pattern`        | RegExp   | Regex pattern to match               |
+| `pattern`        | RegExp   | Regex pattern to match (from index 0) |
 | `patternMessage` | string   | Custom message for pattern failure   |
 | `custom`         | function | Custom validation function           |
 | `customMessage`  | string   | Custom message for custom validation |

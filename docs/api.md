@@ -66,7 +66,7 @@ Supported rule options:
 | ---------------- | -------- | ------------------------------------------- |
 | `type`           | string   | `string`, `email`, `phone`, or `url`        |
 | `required`       | boolean  | Reject `undefined`, `null`, and `''`        |
-| `pattern`        | RegExp   | Pattern that the value must match           |
+| `pattern`        | RegExp   | Pattern matched from index 0 (`g`/`y` safe) |
 | `patternMessage` | string   | Error used when the pattern fails           |
 | `custom`         | function | Custom predicate for the field              |
 | `customMessage`  | string   | Error used when the custom check fails      |
