@@ -20,6 +20,11 @@ export interface ValidationResult {
   errors: Record<string, string[]>;
 }
 
+function matchesPattern(pattern: RegExp, value: string): boolean {
+  const matcher = new RegExp(pattern.source, pattern.flags);
+  return matcher.test(value);
+}
+
 const typeValidators: Record<SchemaType, (v: any) => boolean> = {
   string: (v) => typeof v === 'string',
   email: (v) => email(v),
@@ -64,7 +69,7 @@ function validateNestedSchema(data: any, definition: SchemaDefinition): Validati
       }
     }
 
-    if (fieldRules.pattern && !fieldRules.pattern.test(String(value))) {
+    if (fieldRules.pattern && !matchesPattern(fieldRules.pattern, String(value))) {
       fieldErrors.push(fieldRules.patternMessage || `${field} has invalid format`);
       isValid = false;
     }

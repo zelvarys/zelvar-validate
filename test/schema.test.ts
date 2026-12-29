@@ -95,6 +95,42 @@ describe('schema', () => {
     expect(result.errors.sku).toEqual(['SKU must be format XXX-0000']);
   });
 
+  it('validates consistently with global and sticky patterns', () => {
+    const sharedPattern = /^[A-Z]{3}-\d{4}$/g;
+    const firstSchema = schema({
+      sku: { type: 'string', pattern: sharedPattern }
+    });
+    const secondSchema = schema({
+      sku: { type: 'string', pattern: sharedPattern }
+    });
+
+    expect(firstSchema.validate({ sku: 'ABC-1234' }).valid).toBe(true);
+    expect(secondSchema.validate({ sku: 'ABC-1234' }).valid).toBe(true);
+    expect(firstSchema.validate({ sku: 'ABC-1234' }).valid).toBe(true);
+    expect(secondSchema.validate({ sku: 'ABC-1234' }).valid).toBe(true);
+    expect(sharedPattern.lastIndex).toBe(0);
+
+    const stickySchema = schema({
+      sku: { type: 'string', pattern: /ABC/y }
+    });
+
+    expect(stickySchema.validate({ sku: 'ABC' }).valid).toBe(true);
+    expect(stickySchema.validate({ sku: 'XABC' }).valid).toBe(false);
+    expect(stickySchema.validate({ sku: 'ABC' }).valid).toBe(true);
+  });
+
+  it('does not mutate the caller regex lastIndex', () => {
+    const pattern = /^[A-Z]{3}-\d{4}$/g;
+    pattern.lastIndex = 3;
+
+    const productSchema = schema({
+      sku: { type: 'string', pattern }
+    });
+
+    expect(productSchema.validate({ sku: 'ABC-1234' }).valid).toBe(true);
+    expect(pattern.lastIndex).toBe(3);
+  });
+
   it('supports custom validation and messages', () => {
     const orderSchema = schema({
       total: {
